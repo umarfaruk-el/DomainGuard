@@ -1,0 +1,65 @@
+<div class="tutorial is-playing" id="tutorial" role="group" aria-label="How a DomainGuard audit works">
+  <h2 class="sr">How an audit works</h2>
+
+  <div class="tutorial-stage" role="img" aria-label="Animated walkthrough of the four steps of an audit. The same steps are described in the text below.">
+    <div class="scene" data-scene="0">
+      <p class="mock-label">Your website</p>
+      <div class="mock-input"><span class="typed"></span><span class="caret"></span></div>
+      <div class="mock-btn" data-mock="check">Start my audit</div>
+      <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3v16l4.5-4 3 6.5 2.5-1.2-3-6.3H18z"/></svg>
+    </div>
+
+    <div class="scene" data-scene="1">
+      <p class="mock-label">Add this note to your domain settings</p>
+      <div class="mock-code"><span>Name&nbsp;&nbsp;&nbsp;_domainguard</span><span>Value&nbsp;&nbsp;domainguard-verify=7f3a9c…</span></div>
+      <div class="mock-row">
+        <div class="mock-btn" data-mock="verify">Check now</div>
+        <div class="chips"><span class="chip chip-wait">Waiting for the note…</span><span class="chip chip-ok">✓ Ownership confirmed</span></div>
+      </div>
+      <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3v16l4.5-4 3 6.5 2.5-1.2-3-6.3H18z"/></svg>
+    </div>
+
+    <div class="scene" data-scene="2">
+      <div class="mock-card">
+        <p class="mock-label">Full security audit</p>
+        <p class="mock-site">yourcompany.com</p>
+        <p class="mock-price">{{ price }} <span>one time</span></p>
+      </div>
+      <div class="mock-row">
+        <div class="mock-btn" data-mock="pay">Pay {{ price }}</div>
+        <div class="chips"><span class="chip chip-wait">Ready to pay</span><span class="chip chip-ok">✓ Payment received</span></div>
+      </div>
+      <svg class="cursor" viewBox="0 0 24 24"><path d="M5 3v16l4.5-4 3 6.5 2.5-1.2-3-6.3H18z"/></svg>
+    </div>
+
+    <div class="scene" data-scene="3">
+      <div class="mock-paper">
+        <div class="mock-paper-head"><b>Security Audit Report</b><span class="mock-badge">PDF</span></div>
+        <i class="bar b1"></i><i class="bar b2"></i><i class="bar b3"></i><i class="bar b4"></i>
+      </div>
+      <div class="mock-chips"><span class="chip chip-ok">Ready to download</span><span class="chip chip-ok">✓ Emailed to you</span></div>
+    </div>
+
+    <button class="tutorial-play" type="button" data-action="play">
+      <span class="play-icon" aria-hidden="true"></span>
+      <span class="play-label">Replay</span>
+    </button>
+  </div>
+
+  <div class="tutorial-bar">
+    <div class="tutorial-dots" role="group" aria-label="Walkthrough steps">
+      <button class="t-dot" type="button" data-go="0" aria-label="Step 1: Enter your website"></button>
+      <button class="t-dot" type="button" data-go="1" aria-label="Step 2: Prove it's yours"></button>
+      <button class="t-dot" type="button" data-go="2" aria-label="Step 3: Pay once"></button>
+      <button class="t-dot" type="button" data-go="3" aria-label="Step 4: Get your report"></button>
+    </div>
+    <button class="btn quiet small" type="button" data-action="toggle" hidden>Pause</button>
+  </div>
+
+  <div class="tutorial-captions" aria-live="polite">
+    <p data-caption="0"><strong>1. Enter your website.</strong> Type your site's address and your email. That's all we need to get started.</p>
+    <p data-caption="1"><strong>2. Prove it's yours.</strong> Add a short note to your domain settings, or upload a small file. This keeps anyone from testing a site that isn't theirs.</p>
+    <p data-caption="2"><strong>3. Pay once.</strong> {{ price }}, one time. No subscription.</p>
+    <p data-caption="3"><strong>4. Get your report.</strong> A PDF with plain-English fixes, ready in minutes and emailed to you.</p>
+  </div>
+</div>

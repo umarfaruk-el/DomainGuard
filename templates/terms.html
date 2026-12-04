@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Terms of service: DomainGuard{% endblock %}
+{% block content %}
+<section class="narrow legal">
+  <h1 class="h2">Terms of service</h1>
+  <p class="updated">Last updated 27 November 2026</p>
+  <p>These terms apply when you use DomainGuard ("we", "us") or order an audit. By using the site or ordering one, you agree to them.</p>
+
+  <h2>What DomainGuard does</h2>
+  <p>DomainGuard runs automated checks on a website from the outside and produces a report. It looks at HTTP security headers, the SSL/TLS certificate, a short fixed list of file paths that are often left exposed by mistake, and subdomains that appear in public certificate logs. The report is written with the help of AI. It is not a penetration test, a compliance certificate, or a guarantee that your site is secure.</p>
+
+  <h2>Only test what you're allowed to test</h2>
+  <p>The audit requests the file paths mentioned above, so before it runs you must prove you control the domain by adding a DNS record or a file that we give you. By ordering, you confirm that you own the domain or have the owner's permission, and you authorise us to run these checks on it. We may refuse or cancel any order, and block any use, that looks like an attempt to scan a site you don't control.</p>
+
+  <h2>Price and payment</h2>
+  <p>The audit costs the price shown on the site when you order, paid once. Payments are handled by our payment provider, which may act as the seller of record for your purchase, and its terms apply to the payment. We never see your card details.</p>
+
+  <h2>Delivery</h2>
+  <p>Reports are usually ready within a few minutes of payment. You can download yours from your order page, and we also email it to the address you gave us. If something goes wrong on our side, we keep retrying automatically until your report is delivered. All sales are final: see the <a href="{{ url_for('refunds') }}">refund policy</a>.</p>
+
+  <h2>Your report</h2>
+  <p>Reports are automated and AI-assisted, so they can contain mistakes and can miss problems. Treat a report as a starting point, check important findings yourself, and don't rely on it as your only security measure. Your order page link is private: anyone who has it can read your report, so don't share it publicly.</p>
+
+  <h2>Acceptable use</h2>
+  <p>Don't use DomainGuard to attack, harass or probe sites you don't control, to overload the service, or to get around the ownership check or usage limits.</p>
+
+  <h2>Accounts</h2>
+  <p>Accounts are optional. Keep your password secret and tell us if you think someone else has used your account. We may suspend accounts that break these terms.</p>
+
+  <h2>Our liability</h2>
+  <p>We provide the service as it is. To the extent the law allows, we are not liable for indirect or consequential losses, and our total liability for an order is limited to the amount you paid for it. Nothing here limits liability that can't legally be limited, or your rights as a consumer.</p>
+
+  <h2>Changes and governing law</h2>
+  <p>We may update these terms. The version on this page when you order is the one that applies to that order. These terms are governed by the laws of {{ governing_law }}.</p>
+
+  <h2>Contact</h2>
+  <p>{% if contact %}<a href="mailto:{{ contact }}">{{ contact }}</a>{% else %}[your support email]{% endif %}</p>
+</section>
+{% endblock %}

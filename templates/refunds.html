@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Refund policy: DomainGuard{% endblock %}
+{% block content %}
+<section class="narrow legal">
+  <h1 class="h2">Refund policy</h1>
+  <p class="updated">Last updated 27 November 2026</p>
+  <p><strong>All sales are final. We don't offer refunds.</strong></p>
+  <p>A DomainGuard audit is built and delivered automatically as soon as you pay, and a delivered report can't be taken back. That is why we don't refund orders, including when you change your mind, when you've already fixed the issues in your report, or when your website has no issues. A clean result is a valid result.</p>
+
+  <h2>Before you pay</h2>
+  <p>Please check that the website on your order is the one you want audited. The price and a link to this policy are shown before you pay.</p>
+
+  <h2>If something goes wrong on our side</h2>
+  <p>If your report can't be built straight away, we keep retrying automatically until it is delivered. If it hasn't arrived, email {% if contact %}<a href="mailto:{{ contact }}">{{ contact }}</a>{% else %}us{% endif %} with your order page link and we'll look into it.</p>
+
+  <h2>Payments and disputes</h2>
+  <p>Payments are handled by our payment provider, and its own terms also apply. Please contact us before disputing a charge with your bank, so we can sort the problem out directly.</p>
+  <p>Nothing here limits any rights you have as a consumer under the law where you live.</p>
+</section>
+{% endblock %}

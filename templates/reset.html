@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}Choose a new password: DomainGuard{% endblock %}
+{% block content %}
+<section class="narrow auth">
+  <h1 class="h2">Choose a new password</h1>
+  {% if error %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('reset_post', token=token) }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="password"><strong>New password</strong></label>
+    <p class="muted">At least 8 characters.</p>
+    <input class="field" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="btn" type="submit">Save password</button>
+  </form>
+</section>
+{% endblock %}

@@ -1,0 +1,34 @@
+{% extends "base.html" %}
+{% block title %}Privacy policy: DomainGuard{% endblock %}
+{% block content %}
+<section class="narrow legal">
+  <h1 class="h2">Privacy policy</h1>
+  <p class="updated">Last updated 27 November 2026</p>
+  <p>This page explains what DomainGuard collects when you use the site and what happens to it.</p>
+
+  <h2>What we collect</h2>
+  <p><strong>Visiting the site.</strong> We keep your IP address in memory for up to an hour to limit abuse, and our host's server logs may also record it.</p>
+  <p><strong>Audit.</strong> Your email address, the domain, the ownership code we gave you, the order status and timestamps, the technical scan results (such as header values, subdomain names, and the names of any exposed files, never the contents of those files), and the PDF report we produce.</p>
+  <p><strong>Account.</strong> If you sign up, your email address and a password, which we store only as a salted hash (never the password itself), plus a list of the orders you place while signed in. Accounts are optional.</p>
+  <p><strong>Payment.</strong> Handled by our payment provider. We don't receive your card details.</p>
+
+  <h2>Why we use it</h2>
+  <p>To run the checks, deliver your report, take payment, answer questions and give support, and prevent abuse. We don't sell your data and we don't use it for advertising.</p>
+
+  <h2>Who else sees it</h2>
+  <p><strong>AI providers.</strong> To write your report, we send the scan results (the domain, header values, subdomain names and the names of any exposed files) to: {{ ai_providers|join(', ') }}. We don't send your email address.</p>
+  <p><strong>Payment, email and hosting providers.</strong> Our payment provider processes your payment, our email provider delivers your report (with the PDF attached) to the address you gave us, and our hosting provider stores our data and runs the site. These providers may process data in other countries.</p>
+
+  <h2>How long we keep it</h2>
+  <p>We keep order records and reports until you ask us to delete them. We may keep records we need for tax, accounting or disputes.</p>
+
+  <h2>Cookies</h2>
+  <p>We use one cookie, and only if you create an account or sign in. It keeps you signed in and protects our forms against forgery. We don't use advertising or tracking cookies. Our pages also don't load fonts, analytics or ads from other companies.</p>
+
+  <h2>Your rights</h2>
+  <p>You can ask us for a copy of your data, to correct it, or to delete it. Depending on where you live, laws such as the GDPR or the Nigeria Data Protection Act may give you further rights.</p>
+
+  <h2>Contact</h2>
+  <p>{% if contact %}<a href="mailto:{{ contact }}">{{ contact }}</a>{% else %}[your support email]{% endif %}</p>
+</section>
+{% endblock %}

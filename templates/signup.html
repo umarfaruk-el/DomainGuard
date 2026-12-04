@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block title %}Create your account: DomainGuard{% endblock %}
+{% block content %}
+<section class="narrow auth">
+  <h1 class="h2">Create your account</h1>
+  <p class="muted">Keep all your reports in one place. You don't need an account to run a check or buy an audit.</p>
+  {% if error %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('signup_post') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="email"><strong>Email</strong></label>
+    <input class="field" id="email" name="email" type="email" autocomplete="email" value="{{ email or '' }}" required>
+    <label for="password"><strong>Password</strong></label>
+    <p class="muted">At least 8 characters.</p>
+    <input class="field" id="password" name="password" type="password" autocomplete="new-password" minlength="8" required>
+    <button class="btn" type="submit">Create account</button>
+  </form>
+  <p class="fine">Already have an account? <a href="{{ url_for('login') }}">Sign in</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Your reports: DomainGuard{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="narrow">
+  <h1 class="h2">Your reports</h1>
+  <p class="muted">Signed in as {{ current_user.email }}</p>
+  {% if orders %}
+    <ul class="orders">
+      {% for o in orders %}
+      <li>
+        <div><strong>{{ o.domain }}</strong><span class="muted">{{ o.when }}</span></div>
+        <div class="order-status">{{ o.status }}</div>
+        <a class="btn quiet small" href="{{ url_for('order_page', order_id=o.id) }}">Open</a>
+      </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p>No reports yet. Any audit you start while signed in will show up here.</p>
+  {% endif %}
+  <a class="btn" href="{{ url_for('index') }}">Start an audit</a>
+</section>
+{% endblock %}

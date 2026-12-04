@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Reset your password: DomainGuard{% endblock %}
+{% block content %}
+<section class="narrow auth">
+  <h1 class="h2">Reset your password</h1>
+  {% if sent and email_on %}
+    <p class="msg" role="status">If that email has an account, a reset link is on its way. It works once, for one hour.</p>
+  {% elif not email_on %}
+    <p class="msg warn">Password reset by email isn't set up on this site yet. {% if contact %}Please write to <a href="mailto:{{ contact }}">{{ contact }}</a> and we'll help.{% else %}Please contact the site owner.{% endif %}</p>
+  {% else %}
+    <form method="post" action="{{ url_for('forgot_post') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+      <label for="email"><strong>Your account email</strong></label>
+      <input class="field" id="email" name="email" type="email" autocomplete="email" required>
+      <button class="btn" type="submit">Send the reset link</button>
+    </form>
+  {% endif %}
+  <p class="fine"><a href="{{ url_for('login') }}">Back to sign in</a></p>
+</section>
+{% endblock %}

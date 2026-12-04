@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign in: DomainGuard{% endblock %}
+{% block content %}
+<section class="narrow auth">
+  <h1 class="h2">Sign in</h1>
+  {% if error %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}
+  <form method="post" action="{{ url_for('login_post') }}">
+    <input type="hidden" name="_csrf" value="{{ csrf_token() }}">
+    <label for="email"><strong>Email</strong></label>
+    <input class="field" id="email" name="email" type="email" autocomplete="email" value="{{ email or '' }}" required>
+    <label for="password"><strong>Password</strong></label>
+    <input class="field" id="password" name="password" type="password" autocomplete="current-password" required>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+  <p class="fine"><a href="{{ url_for('forgot') }}">Forgot your password?</a></p>
+  <p class="fine">New here? <a href="{{ url_for('signup') }}">Create an account</a></p>
+</section>
+{% endblock %}

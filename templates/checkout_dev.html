@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+<section class="narrow">
+  <p class="msg test">Test mode. No real payment is taken on this page.</p>
+  <h1 class="h2">Pay {{ price }} for the full audit of {{ o.domain }}</h1>
+  <p class="muted">This stands in for the real checkout while the site is being built.</p>
+  <form method="post" action="{{ url_for('dev_pay', order_id=o.id) }}"><button class="btn" type="submit">Simulate a successful payment</button></form>
+</section>
+{% endblock %}

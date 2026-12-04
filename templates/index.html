@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block scripts %}<script src="{{ url_for('static', filename='tutorial.js') }}" defer></script>{% endblock %}
+{% block content %}
+<section class="hero" id="start">
+  <div class="hero-copy">
+    <h1>See how secure your website really is.</h1>
+    <p class="lead">Get a full security audit and a plain-English PDF report. No jargon and no subscription. Just {{ price }}, once.</p>
+    <form class="start-form" method="post" action="{{ url_for('order_create') }}">
+      <label class="sr" for="domain">Your website</label>
+      <input id="domain" name="domain" type="text" inputmode="url" autocomplete="off" spellcheck="false" placeholder="yourcompany.com" value="{{ domain or '' }}" required>
+      <label class="sr" for="email">Your email</label>
+      <input id="email" name="email" type="email" autocomplete="email" placeholder="you@yourcompany.com" value="{{ email or (current_user.email if current_user else '') }}" required>
+      <button class="btn big" type="submit">Start my audit</button>
+    </form>
+    {% if error %}<p class="msg bad" role="alert">{{ error }}</p>{% endif %}
+    <p class="fine">You'll prove you own the site before anything runs. By continuing, you confirm you own it or have permission to test it, and you agree to our <a href="{{ url_for('terms') }}">Terms</a>, <a href="{{ url_for('privacy') }}">Privacy Policy</a> and <a href="{{ url_for('refunds') }}">Refund Policy</a>.</p>
+  </div>
+  {% include "_tutorial.html" %}
+</section>
+
+<section class="block">
+  <h2 class="reveal">What we check</h2>
+  <div class="checks">
+    <div class="row reveal"><h3>Security headers</h3><p>Settings your site sends to browsers that block common attacks, like clickjacking and script injection.</p></div>
+    <div class="row reveal"><h3>SSL certificate</h3><p>Whether your certificate is valid, how long until it expires, and which TLS version your server uses.</p></div>
+    <div class="row reveal"><h3>Exposed files</h3><p>Whether private files, like .env and database backups, can be opened by anyone on the internet.</p></div>
+    <div class="row reveal"><h3>Forgotten subdomains</h3><p>Test and admin sites that show up in public certificate records and may still be open.</p></div>
+  </div>
+</section>
+
+<section class="block">
+  <h2 class="reveal">Simple pricing</h2>
+  <div class="plans">
+    <div class="plan main reveal">
+      <h3>Full security audit</h3>
+      <p class="price">{{ price }} <span class="per">one time</span></p>
+      <ul><li>Headers, SSL certificate, exposed files and subdomains</li><li>A PDF report with plain-English fixes</li><li>Ready in minutes, and emailed to you</li></ul>
+      <a class="btn" href="#start">Start my audit</a>
+    </div>
+  </div>
+</section>
+
+<section class="block faq">
+  <h2 class="reveal">Questions</h2>
+  <details class="reveal"><summary>Why do I need to prove I own the site?</summary><p>The audit looks for sensitive files and lists hidden subdomains. That kind of information could help an attacker, so we only run it for the person who controls the site. It's the same reason a locksmith asks for proof before opening a door.</p></details>
+  <details class="reveal"><summary>Is it safe for my live site?</summary><p>Yes. We make ordinary requests, the way a browser does, plus a short list of requests for sensitive file paths, and only after you've proven you own the domain. We never log in, and nothing is installed.</p></details>
+  <details class="reveal"><summary>Do you keep the contents of exposed files?</summary><p>No. If a sensitive file is reachable, the report says it exists and how big it is, never what's inside it.</p></details>
+  <details class="reveal"><summary>What if you find nothing?</summary><p>You still get a report that lists what is set up correctly.</p></details>
+  <details class="reveal"><summary>Will you fix the problems?</summary><p>No. The report explains each issue and how to fix it, so you or your developer can make the change.</p></details>
+  <details class="reveal"><summary>Is this a penetration test?</summary><p>No. It checks what anyone can see from outside. It won't find flaws inside your application's logic.</p></details>
+</section>
+{% endblock %}

@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Full audit for {{ o.domain }}: DomainGuard{% endblock %}
+{% block head %}<meta name="robots" content="noindex">{% endblock %}
+{% block content %}
+{% set verified = o.status != 'awaiting_verification' %}
+{% set paid = o.status in ['paid', 'running', 'complete', 'failed'] %}
+<section class="narrow">
+  <h1 class="h2">Full audit for {{ o.domain }}</h1>
+  <p class="muted">Bookmark this page. It's your link to the report.</p>
+  {% if msg == 'notfound' %}<p class="msg warn" role="alert">We couldn't find it yet. With Option A, DNS changes can take a few minutes, sometimes a couple of hours. With Option B, check that the address above opens in your browser and shows only the code.</p>{% endif %}
+  <ol class="steps">
+    <li class="step {{ 'done' if verified else 'active' }}">
+      <span class="step-dot">{{ '✓' if verified else '1' }}</span>
+      <div>
+        <h3>Prove you own {{ o.domain }}</h3>
+        {% if verified %}
+          <p class="muted">Ownership confirmed.</p>
+        {% else %}
+          <p>We only run the deeper checks on sites you control, so nobody can test a website that isn't theirs. We've made a secret code just for this order. You place it on your site, and we look for it. Do whichever of these is easier for you.</p>
+          <p class="label">Option A: add a note to your domain settings (DNS)</p>
+          <p class="muted">Easiest if you can log in where you bought the domain. Add a TXT record with:</p>
+          <p class="code">Name: {{ dns_name }}<br>Value: {{ dns_value }}</p>
+          <p class="muted">If the Name box adds your domain for you, type only <code>_domainguard</code>.</p>
+          <p class="label">Option B: put a file on your website</p>
+          <p class="muted">Easiest if you manage your site's files. Create a plain text file that opens at this address and contains only the code:</p>
+          <p class="code">{{ file_url }}<br>Contents: {{ o.verify_token }}</p>
+          <p class="label">Not the person who manages your site?</p>
+          <p class="muted">Send them this message.</p>
+          <textarea class="handoff" id="handoff" rows="12" readonly>{{ handoff }}</textarea>
+          <p><button class="btn quiet" type="button" data-copy-target="handoff">Copy the message</button></p>
+          <form method="post" action="{{ url_for('order_verify', order_id=o.id) }}"><button class="btn" type="submit">I've done it, check now</button></form>
+          <p class="muted">DNS changes can take a few minutes, sometimes a couple of hours, to show up. A file shows up straight away.</p>
+        {% endif %}
+      </div>
+    </li>
+    <li class="step {{ 'done' if paid else ('active' if verified else 'locked') }}">
+      <span class="step-dot">{{ '✓' if paid else '2' }}</span>
+      <div>
+        <h3>Pay {{ price }}</h3>
+        {% if paid %}
+          <p class="muted">Payment received.</p>
+        {% elif verified %}
+          <p>One payment, no subscription. All sales are final: see the <a href="{{ url_for('refunds') }}">refund policy</a>.</p>
+          <a class="btn" href="{{ url_for('order_pay', order_id=o.id) }}">Pay {{ price }}</a>
+        {% else %}
+          <p class="muted">Unlocks once ownership is confirmed.</p>
+        {% endif %}
+      </div>
+    </li>
+    <li class="step {{ 'done' if o.status == 'complete' else ('active' if paid else 'locked') }}">
+      <span class="step-dot">{{ '✓' if o.status == 'complete' else '3' }}</span>
+      <div {% if o.status in ['paid', 'running'] %}data-poll="{{ url_for('order_status', order_id=o.id) }}" data-status="{{ o.status }}"{% endif %}>
+        <h3>Your report</h3>
+        {% if o.status == 'complete' %}
+          {% if summary %}<p>{% if summary.score is not none %}Score <strong class="score-{{ summary.band }}">{{ summary.score }}%</strong>, {% else %}We couldn't reach your site, {% endif %}{{ summary.issues }} finding{{ '' if summary.issues == 1 else 's' }}.</p>{% endif %}
+          <a class="btn" href="{{ url_for('order_report', order_id=o.id) }}">Download the PDF</a>
+          {% if o.emailed_at %}<p class="muted">A copy was emailed to {{ o.email }}.</p>{% endif %}
+        {% elif o.status in ['paid', 'running'] %}
+          <p>Running the scans and writing your report. This page updates by itself, usually within a few minutes.</p>
+          {% if email_on %}<p class="muted">We'll also email it to {{ o.email }}.</p>{% endif %}
+        {% elif o.status == 'failed' %}
+          <p class="msg bad" role="alert">Something went wrong while building your report. Your payment is recorded, so you can try again.</p>
+          <form method="post" action="{{ url_for('order_retry', order_id=o.id) }}"><button class="btn" type="submit">Try again</button></form>
+        {% else %}
+          <p class="muted">Ready a few minutes after payment.</p>
+        {% endif %}
+      </div>
+    </li>
+  </ol>
+</section>
+{% endblock %}
