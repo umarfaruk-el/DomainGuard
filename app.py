@@ -14,6 +14,7 @@ import re
 import secrets
 import threading
 import time
+import requests as http_requests
 from datetime import datetime, timedelta, timezone
 from functools import wraps
 from urllib.parse import urlparse
@@ -34,7 +35,10 @@ BASE = os.path.dirname(os.path.abspath(__file__))
 REPORTS_DIR = os.environ.get("REPORTS_DIR", os.path.join(BASE, "reports"))
 os.makedirs(REPORTS_DIR, exist_ok=True)
 
-PAYMENTS_MODE = os.environ.get("PAYMENTS_MODE", "dev")
+PAYMENTS_MODE = os.environ.get("PAYMENTS_MODE", "dev")  # "dev" or "creem"
+CREEM_API_KEY = os.environ.get("CREEM_API_KEY", "")
+CREEM_PRODUCT_ID = os.environ.get("CREEM_PRODUCT_ID", "prod_7f8Zb9rD044UOBSvxWm6Qu")
+CREEM_WEBHOOK_SECRET = os.environ.get("CREEM_WEBHOOK_SECRET", "")
 IS_PROD = os.environ.get("DOMAINGUARD_ENV") == "production"
 PRICE = os.environ.get("PRICE_DISPLAY", "$4.99")
 CONTACT_ENV = os.environ.get("DOMAINGUARD_CONTACT", "uf2317296@gmail.com")  # default; can be changed on /admin/settings
@@ -202,13 +206,49 @@ def order_verify(order_id):
 
 @app.get("/order/<order_id>/pay")
 def order_pay(order_id):
-    # A plain link (not a form post) so the later redirect to a hosted checkout isn't blocked by form-action CSP.
     o = _order_or_404(order_id)
     if o["status"] != "awaiting_payment":
         return redirect(url_for("order_page", order_id=order_id))
+
     if PAYMENTS_MODE == "dev":
         return redirect(url_for("checkout_dev", order_id=order_id))
-    abort(503)  # the real payment provider is connected at go-live
+
+    # --- Creem Checkout ---
+    if not CREEM_API_KEY:
+        abort(503)
+
+    success_url = f"{SITE_URL}/order/{order_id}?paid=1"
+    payload = {
+        "product_id": CREEM_PRODUCT_ID,
+        "request_id": order_id,
+        "success_url": success_url,
+        "metadata": {
+            "domain": o["domain"],
+            "email": o["email"],
+            "order_id": order_id
+        }
+    }
+
+    headers = {
+        "x-api-key": CREEM_API_KEY,
+        "Content-Type": "application/json"
+    }
+
+    # Automatically use test or live endpoint
+    base = "https://test-api.creem.io" if CREEM_API_KEY.startswith("creem_test") or "test" in CREEM_API_KEY.lower() else "https://api.creem.io"
+
+    try:
+        resp = http_requests.post(f"{base}/v1/checkouts", json=payload, headers=headers, timeout=15)
+        resp.raise_for_status()
+        data = resp.json()
+        checkout_url = data.get("checkout_url") or data.get("url")
+        if not checkout_url:
+            app.logger.error("Creem missing checkout_url: %s", data)
+            abort(503)
+        return redirect(checkout_url)
+    except Exception as e:
+        app.logger.exception("Creem checkout failed for %s", order_id)
+        abort(503)
 
 
 @app.get("/checkout/<order_id>")
@@ -228,6 +268,50 @@ def dev_pay(order_id):
         start_job(order_id)
     return redirect(url_for("order_page", order_id=order_id))
 
+@app.post("/dev/pay/<order_id>")
+def dev_pay(order_id):
+    if PAYMENTS_MODE != "dev":
+        abort(404)
+    o = _order_or_404(order_id)
+    if o["status"] == "awaiting_payment":
+        store.update(order_id, status="paid", paid_at=time.time(), checkout_ref="dev")
+        start_job(order_id)
+    return redirect(url_for("order_page", order_id=order_id))
+
+
+@app.post("/webhook/creem")
+def creem_webhook():
+    """Receive payment confirmation from Creem."""
+    try:
+        event = request.get_json(force=True)
+    except Exception:
+        return "bad request", 400
+
+    event_type = event.get("eventType") or event.get("type")
+    if event_type != "checkout.completed":
+        return "ignored", 200
+
+    obj = event.get("object") or {}
+    request_id = obj.get("request_id") or (obj.get("metadata") or {}).get("order_id")
+
+    if not request_id:
+        app.logger.warning("Creem webhook without request_id")
+        return "ok", 200
+
+    o = store.get(request_id)
+    if not o:
+        app.logger.warning("Creem webhook unknown order %s", request_id)
+        return "ok", 200
+
+    if o["status"] in ("paid", "running", "complete"):
+        return "already processed", 200
+
+    # Mark paid and start generating the report
+    store.update(request_id, status="paid", paid_at=time.time(),
+                 checkout_ref=obj.get("id"))
+    start_job(request_id)
+
+    return "ok", 200
 
 @app.post("/order/<order_id>/retry")
 def order_retry(order_id):
