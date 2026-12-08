@@ -268,17 +268,6 @@ def dev_pay(order_id):
         start_job(order_id)
     return redirect(url_for("order_page", order_id=order_id))
 
-@app.post("/dev/pay/<order_id>")
-def dev_pay(order_id):
-    if PAYMENTS_MODE != "dev":
-        abort(404)
-    o = _order_or_404(order_id)
-    if o["status"] == "awaiting_payment":
-        store.update(order_id, status="paid", paid_at=time.time(), checkout_ref="dev")
-        start_job(order_id)
-    return redirect(url_for("order_page", order_id=order_id))
-
-
 @app.post("/webhook/creem")
 def creem_webhook():
     """Receive payment confirmation from Creem."""
