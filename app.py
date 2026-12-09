@@ -197,12 +197,18 @@ def order_verify(order_id):
     if o["status"] == "awaiting_verification":
         if not rate_ok(f"verify:{order_id}", 30):
             return too_many()
+
+        # Skip ownership check when in development/test mode
+        if PAYMENTS_MODE == "dev":
+            store.update(order_id, status="awaiting_payment", verified_at=time.time())
+            return redirect(url_for("order_page", order_id=order_id))
+
+        # Real ownership verification (used when PAYMENTS_MODE=creem)
         ok, _how = netguard.verify_ownership(o["domain"], o["verify_token"])
         if not ok:
             return redirect(url_for("order_page", order_id=order_id, msg="notfound"))
         store.update(order_id, status="awaiting_payment", verified_at=time.time())
     return redirect(url_for("order_page", order_id=order_id))
-
 
 @app.get("/order/<order_id>/pay")
 def order_pay(order_id):
