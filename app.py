@@ -47,8 +47,8 @@ ADMIN_KEY = os.environ.get("ADMIN_KEY", "")
 SITE_URL = os.environ.get("SITE_URL", "http://localhost:5000").rstrip("/")
 RETRY_EVERY = int(os.environ.get("RETRY_EVERY_SECONDS", "300"))
 RETRY_MAX_AGE = 30 * 24 * 3600  # all sales are final, so keep retrying a paid order for a month
-#if IS_PROD and PAYMENTS_MODE == "dev":
- #   raise RuntimeError("Refusing to start: test-mode payments are enabled in production.")
+if IS_PROD and PAYMENTS_MODE == "dev":
+    raise RuntimeError("Refusing to start: test-mode payments are enabled in production.")
 
 EMAIL_RE = re.compile(r"^[^@\s]{1,64}@[^@\s]{1,200}\.[^@\s]{2,}$")
 
